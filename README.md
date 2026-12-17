@@ -5,15 +5,21 @@ backend, no Apple developer account. Once installed on the iPhone Home Screen it
 full-screen and works offline.
 
 ## Features
-- **Exercises**: an editable library with name, description and muscles targeted. An exercise
-  that is already used in workouts is archived instead of deleted, so its history is kept.
-- **Workout builder**: two columns. *Selected* holds this workout's exercises; tap one to log
-  sets (reps / +kg / seconds) and notes, and to see what you did last time. *All exercises*
-  shows each exercise's last date and how many times you did it in the past 30 days, 90 days
-  and year. The bar at the top shows which muscle groups are covered, and the default sort
-  puts the exercises that fill uncovered groups first.
-- **Calendar**: a month view of past workouts. Tap a day to see its exercises, sets and notes.
-- **Data**: export or import a single JSON backup. You can also edit the muscle groups here.
+- **Workout**: start one of your predefined workouts and log it. Every exercise is listed with its
+  progress, and the current one is expanded with an input for each set: reps, reps and kg, or
+  seconds, depending on the exercise. Next to each set is what you did last time in the same
+  workout (or in another one, if it's new to this workout); tap it to log the same again. Every
+  keystroke is saved, so an unfinished workout is still there when you reopen the app.
+- **Calendar**: a month view of past workouts. Tap a day to see its exercises, sets and notes, or
+  to edit them.
+- **DB → Exercises**: name, description, targeted muscles and what to log for each set (reps, reps
+  with weight, or time). An exercise that is already in use is archived instead of deleted.
+- **DB → Workouts**: predefined workouts, created in two steps.
+  1. *Pick* the exercises. The bar at the top shows which muscle groups are targeted, and the
+     default sort puts exercises that fill untargeted groups first.
+  2. Set the name, *number of sets* and *order*. You get a warning when two exercises in a row
+     share a muscle, and *Suggest order* looks for an order with fewer of those overlaps.
+- **DB → ⚙︎**: export or import a single JSON backup, and edit the muscle groups.
 
 ## Install on iPhone (free)
 Safari has to load the app once over HTTPS. After that it runs from the Home Screen, offline.
@@ -29,22 +35,29 @@ The easiest free host is GitHub Pages:
 Your workout data stays on the phone. The host only serves the static files.
 
 ## Moving to a new phone
-In the old phone, go to **Data → Export backup** and save the file to Files / iCloud Drive, or
-AirDrop it. Install the app on the new phone, then **Data → Import backup**.
+In the old phone, go to **DB → ⚙︎ → Export backup** and save the file to Files / iCloud Drive, or
+AirDrop it. Install the app on the new phone, then **DB → ⚙︎ → Import backup**.
 
 ## Data format
 `localStorage["guimosthenics:data"]`, which has the same content as the export file:
 ```json
 {
-  "app": "guimosthenics", "version": 1,
+  "app": "guimosthenics", "version": 2,
   "muscles": ["Chest", "Back", "..."],
-  "exercises": [{ "id": "…", "name": "Pull-up", "description": "…", "muscles": ["Back", "Biceps"] }],
-  "workouts": [{ "id": "…", "date": "2026-12-17", "notes": "",
-                 "entries": [{ "id": "…", "exerciseId": "…", "notes": "",
+  "exercises": [{ "id": "e1", "name": "Pull-up", "description": "…", "muscles": ["Back", "Biceps"],
+                  "type": "reps | weight | time" }],
+  "plans": [{ "id": "p1", "name": "Full body A",
+              "entries": [{ "id": "…", "exerciseId": "e1", "sets": 3 }] }],
+  "sessions": [{ "id": "…", "planId": "p1", "name": "Full body A", "date": "2026-12-17",
+                 "done": true, "notes": "",
+                 "entries": [{ "id": "…", "exerciseId": "e1", "notes": "",
                                "sets": [{ "reps": 8, "kg": null, "sec": null }] }] }],
   "meta": { "lastExport": "…" }
 }
 ```
+`plans` are the predefined workouts and `sessions` the ones actually done. Version 1 data and
+backups are upgraded automatically; the original is kept in
+`localStorage["guimosthenics:data-v1-backup"]`.
 
 ## Local development
 ```sh

@@ -1,20 +1,22 @@
 // Offline support: serve from cache immediately, refresh the cache in the background
 // (stale-while-revalidate). A new deploy shows up on the next launch after it is fetched.
-const CACHE = 'guimosthenics-v1';
+const CACHE = 'guimosthenics-v4';
 const ASSETS = [
   './',
   './index.html',
   './app.js',
   './styles.css',
   './manifest.webmanifest',
-  './icons/icon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png',
+  './icons/dumbbell.svg',
+  './icons/dumbbell-192.png',
+  './icons/dumbbell-512.png',
+  './icons/dumbbell-180.png',
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // 'reload' skips the browser's HTTP cache, which may still hold the previous deploy
+  const fresh = ASSETS.map((url) => new Request(url, { cache: 'reload' }));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(fresh)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
