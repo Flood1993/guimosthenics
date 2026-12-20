@@ -1,6 +1,6 @@
 // Offline support: serve from cache immediately, refresh the cache in the background
 // (stale-while-revalidate). A new deploy shows up on the next launch after it is fetched.
-const CACHE = 'guimosthenics-v4';
+const CACHE = 'guimosthenics-v5';
 const ASSETS = [
   './',
   './index.html',

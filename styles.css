@@ -17,6 +17,9 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--text); }
+/* Installed on iOS, the viewport is short by the status bar's height until the page overflows it,
+   which lifts the fixed tab bar on short pages. Make every page tall enough. */
+html { min-height: calc(100% + var(--safe-top)); }
 body {
   font: 15px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   padding-top: var(--safe-top);
@@ -87,6 +90,9 @@ button.chip { cursor: pointer; }
 .wk {
   display: flex; flex-direction: column;
   height: calc(100dvh - var(--tabbar-h) - var(--safe-bottom) - var(--safe-top));
+}
+@media (display-mode: standalone) { /* 100dvh has the same iOS shortfall; 100vh is the full screen */
+  .wk { height: calc(100vh - var(--tabbar-h) - var(--safe-bottom) - var(--safe-top)); }
 }
 .wk-top { padding: 8px 10px 6px; border-bottom: 1px solid var(--line); }
 .date-label { position: relative; overflow: hidden; }
