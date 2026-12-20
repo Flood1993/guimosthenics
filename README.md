@@ -34,6 +34,35 @@ The easiest free host is GitHub Pages:
 
 Your workout data stays on the phone. The host only serves the static files.
 
+## Run on your local network
+Useful for trying changes on the phone before deploying them. These commands are for Linux with the
+`ufw` firewall, and assume a `192.168.1.x` network; adjust the addresses to yours.
+
+1. Find the laptop's IP address (`192.168.1.16` below):
+   ```bash
+   ip -4 -br addr
+   ```
+2. Open the port, only to devices on the local network:
+   ```bash
+   sudo ufw allow from 192.168.1.0/24 to any port 8000 proto tcp
+   ```
+3. Start the server from the root of this repo:
+   ```bash
+   python3 -m http.server 8000 --bind 192.168.1.16
+   ```
+4. On the phone, connected to the same Wi-Fi, open `http://192.168.1.16:8000`.
+5. When you're done, stop the server with `Ctrl+C` and close the port. The rule survives reboots
+   until you delete it:
+   ```bash
+   sudo ufw delete allow from 192.168.1.0/24 to any port 8000 proto tcp
+   ```
+
+Keep in mind:
+- It doesn't work offline: that needs HTTPS, and this is plain HTTP.
+- Data is stored per address, so this version doesn't share workouts with the deployed one, and
+  starts empty again if the laptop's IP changes. Use Export / Import backup to copy them.
+- While the server runs, anyone on the network can read the whole folder, including `.git`.
+
 ## Moving to a new phone
 In the old phone, go to **DB → ⚙︎ → Export backup** and save the file to Files / iCloud Drive, or
 AirDrop it. Install the app on the new phone, then **DB → ⚙︎ → Import backup**.
